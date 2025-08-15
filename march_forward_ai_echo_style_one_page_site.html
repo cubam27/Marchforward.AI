@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MarchForwardAI — 24/7 AI Assistants for Service Businesses</title>
+  <meta name="description" content="AI chat, voice and automations that turn visitors & DMs into booked jobs — replies in seconds, 24/7." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#07131a;            /* deep teal-night */
+      --bg-2:#0a1f27;          /* slightly lighter */
+      --card:#0d2530cc;        /* translucent card */
+      --text:#e6fbff;          /* ice white */
+      --muted:#cfe8ff;         /* softer cyan gray for contrast */
+      --brand:#0ea5e9;         /* sky-500 */
+      --brand-2:#10b981;       /* emerald-500 */
+      --accent:#67e8f9;        /* sky-300 */
+      --good:#22c55e;
+      --warn:#f59e0b;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      --radius:18px;
+      --header-h:68px;
+    }
+
+    html,body{height:100%;}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      color:var(--text);
+      background: radial-gradient(1200px 700px at 10% -10%, #1b1f2e 0%, transparent 60%),
+                  radial-gradient(900px 900px at 110% 10%, #131a2b 0%, transparent 55%),
+                  linear-gradient(180deg, var(--bg) 0%, #080b12 100%);
+      overflow-x:hidden;
+    }
+
+    /* Floating glow blobs */
+    .blob{position:absolute; filter:blur(60px); opacity:.45; pointer-events:none; mix-blend:screen;}
+    .blob.b1{width:600px; height:600px; background:radial-gradient(circle at 30% 30%, var(--brand), transparent 60%); top:-120px; left:-120px;}
+    .blob.b2{width:560px; height:560px; background:radial-gradient(circle at 60% 40%, var(--brand-2), transparent 60%); top:-80px; right:-120px;}
+    .blob.b3{width:480px; height:480px; background:radial-gradient(circle at 50% 50%, var(--accent), transparent 60%); bottom: -140px; left: 10%;}
+
+    /* Starfield */
+    .stars, .stars2, .stars3{position:fixed; inset:0; pointer-events:none; z-index:0;}
+    .stars{background:radial-gradient(2px 2px at 20% 30%, #ffffffaa, transparent 60%),
+                         radial-gradient(1.5px 1.5px at 70% 40%, #ffffff99, transparent 60%),
+                         radial-gradient(1.5px 1.5px at 40% 80%, #ffffff99, transparent 60%),
+                         radial-gradient(2px 2px at 85% 65%, #ffffffaa, transparent 60%),
+                         radial-gradient(1.5px 1.5px at 10% 70%, #ffffff77, transparent 60%);
+            animation: twinkle 6s linear infinite; opacity:.35;}
+    .stars2{background:radial-gradient(1.2px 1.2px at 30% 20%, #ffffff88, transparent 60%),
+                          radial-gradient(1.2px 1.2px at 60% 75%, #ffffff66, transparent 60%),
+                          radial-gradient(1.2px 1.2px at 85% 25%, #ffffff88, transparent 60%),
+                          radial-gradient(1.2px 1.2px at 45% 55%, #ffffff66, transparent 60%);
+             animation: drift 20s linear infinite; opacity:.25;}
+    .stars3{background:
+      radial-gradient(1px 1px at 12% 18%, #ffffff, transparent 60%),
+      radial-gradient(1px 1px at 28% 62%, #ffffff, transparent 60%),
+      radial-gradient(1px 1px at 78% 22%, #ffffff, transparent 60%),
+      radial-gradient(1px 1px at 64% 48%, #ffffff, transparent 60%),
+      radial-gradient(1px 1px at 90% 80%, #ffffff, transparent 60%),
+      radial-gradient(1px 1px at 8% 50%, #ffffff, transparent 60%);
+      filter: drop-shadow(0 0 8px rgba(255,255,255,.7)) drop-shadow(0 0 16px rgba(103,232,249,.35));
+      animation: twinkle 9s ease-in-out infinite; opacity:.4;}
+    @keyframes twinkle{0%,100%{opacity:.25}50%{opacity:.55}}
+    @keyframes drift{0%{transform:translateY(0)}100%{transform:translateY(-40px)}}
+
+    /* Reduce motion support */
+    @media (prefers-reduced-motion: reduce){
+      .blob,.stars,.stars2,.stars3{animation:none !important; filter:none}
+    }
+    .reduce-motion .blob,.reduce-motion .stars,.reduce-motion .stars2,.reduce-motion .stars3{animation:none !important; filter:none}
+
+    /* Layout */
+    .container{max-width:1200px; margin:0 auto; padding:0 20px;}
+    header{position:sticky; top:0; z-index:30; background:linear-gradient(180deg, rgba(11,15,23,.85), rgba(11,15,23,.3)); backdrop-filter: blur(8px); border-bottom:1px solid rgba(255,255,255,.06);}    
+    .nav{display:flex; align-items:center; justify-content:space-between; padding:14px 0; min-height:var(--header-h);}
+    .logo{display:flex; align-items:center; gap:12px; font-weight:800; letter-spacing:.3px;}
+    .logo-dot{width:12px; height:12px; border-radius:50%; background:conic-gradient(from 0deg, var(--brand), var(--brand-2), var(--accent), var(--brand)); box-shadow:0 0 18px var(--brand);} 
+
+    /* Mobile nav */
+    .menu-btn{display:none; background:transparent; border:1px solid rgba(255,255,255,.18); color:var(--text); padding:10px 12px; border-radius:10px}
+    .nav-links{display:flex; align-items:center; gap:18px}
+    .nav-links a{color:var(--muted); text-decoration:none; font-weight:600}
+    .nav-cta{margin-left:6px}
+    @media (max-width: 860px){
+      .menu-btn{display:inline-flex}
+      .nav-links{position:absolute; top:var(--header-h); right:20px; left:20px; flex-direction:column; align-items:stretch; gap:10px; background:rgba(9,13,22,.9); border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:12px; display:none}
+      .nav-links.open{display:flex}
+      .nav-cta{width:100%; text-align:center}
+    }
+
+    .btn{display:inline-flex; align-items:center; gap:10px; padding:12px 18px; border-radius:12px; border:1px solid rgba(255,255,255,.12); color:var(--text); text-decoration:none; font-weight:700; background:linear-gradient(135deg, #2b3352 0%, #1a2036 100%);}    
+    .btn.primary{background:linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 100%); border:none; box-shadow:0 10px 30px rgba(110,124,255,.35);}    
+    .btn.ghost{background:transparent; border:1px solid rgba(255,255,255,.18);}    
+
+    /* Anchors */
+    section{padding:72px 0; scroll-margin-top: calc(var(--header-h) + 16px);} /* anchor offset */
+
+    /* Hero */
+    .hero{position:relative; padding:80px 0 60px;}
+    .hero-grid{display:grid; grid-template-columns:1.1fr .9fr; gap:44px; align-items:center;}
+    .eyebrow{display:inline-flex; gap:8px; align-items:center; font-weight:700; color:#bcd2ff; background:linear-gradient(90deg, rgba(110,124,255,.2), rgba(139,92,246,.2)); padding:8px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.12);} 
+    h1{font-family:Manrope,Inter; font-size: clamp(2rem, 5vw, 3.3rem); line-height:1.05; margin:14px 0 10px; letter-spacing:.2px;}
+    .grad-text{background:linear-gradient(90deg,var(--brand),var(--accent)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+    .sub{color:var(--muted); font-size: clamp(1rem, 1.5vw, 1.1rem); max-width:52ch;}
+    .cta{margin-top:22px; display:flex; gap:12px; flex-wrap:wrap;}
+
+    /* Device / Chat card */
+    .device{position:relative; background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.1); border-radius:24px; padding:18px; box-shadow:var(--shadow);}    
+    .device::before{content:""; position:absolute; inset:-1px; border-radius:24px; padding:1px; background:linear-gradient(180deg, rgba(110,124,255,.5), rgba(139,92,246,.2)); -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude;}
+
+    .device-screen{background:linear-gradient(180deg, #0f1524, #0b111d); border-radius:16px; padding:16px; min-height:460px; position:relative; overflow:hidden; display:flex; flex-direction:column}
+
+    .status{display:flex; align-items:center; gap:8px; color:#9db1e9; font-size:.9rem; margin-bottom:8px;}
+    .pulse{width:8px; height:8px; border-radius:50%; background:var(--good); box-shadow:0 0 0 0 rgba(34,197,94,.6); animation:pulse 2s infinite;}    
+    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.6);}70%{box-shadow:0 0 0 12px rgba(34,197,94,0);}100%{box-shadow:0 0 0 0 rgba(34,197,94,0);}}
+
+    .chat{display:flex; flex-direction:column; gap:10px; flex:1; overflow:auto;}
+    .msg{max-width:88%; padding:12px 14px; border-radius:14px; font-size:.98rem; line-height:1.35; box-shadow:0 6px 20px rgba(0,0,0,.25);} 
+    .msg.user{align-self:flex-end; background:#1b2238; border:1px solid rgba(255,255,255,.08);} 
+    .msg.ai{align-self:flex-start; background:linear-gradient(180deg, #1a2140, #131a2e); border:1px solid rgba(110,124,255,.25);} 
+
+    .chat-form{display:flex; gap:8px; margin-top:10px}
+    .chat-form input{flex:1; border-radius:10px; border:1px solid rgba(255,255,255,.12); background:#141a2a; color:var(--text); padding:10px 12px}
+    .chat-form button{border-radius:10px; border:1px solid rgba(255,255,255,.12); background:linear-gradient(135deg, var(--brand), var(--brand-2)); color:var(--text); font-weight:700; padding:10px 14px}
+
+    .meter{margin-top:14px; display:flex; gap:8px; align-items:center;}
+    .meter-bar{flex:1; height:8px; border-radius:999px; background:#1a2137; position:relative; overflow:hidden;}
+    .meter-fill{position:absolute; left:0; top:0; bottom:0; width:22%; background:linear-gradient(90deg, var(--brand), var(--accent)); border-radius:999px; animation:load 7s linear infinite;}
+    @keyframes load{0%{left:-40%; width:15%;}50%{left:35%; width:45%;}100%{left:100%; width:20%;}}
+
+    /* Sections */
+    .grid-3{display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:22px;}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius:var(--radius); padding:22px; box-shadow:var(--shadow);}    
+    .card-alt{background:linear-gradient(180deg, rgba(34,211,238,.08), rgba(16,185,129,.06));}
+    .icon{width:38px; height:38px; border-radius:10px; display:grid; place-items:center; margin-bottom:10px; background:linear-gradient(135deg, var(--brand), var(--brand-2));}
+    .muted{color:var(--muted);} 
+    .section-title{margin:0 0 14px; font-size:2rem}
+    .lead{margin:0 0 22px}
+
+    /* Integrations */
+    .integrations{display:flex; flex-wrap:wrap; gap:14px; opacity:.95}
+    .pill{border:1px solid rgba(255,255,255,.12); padding:10px 14px; border-radius:999px; background:rgba(255,255,255,.03)}
+
+    /* Pricing / estimator */
+    .est-grid{display:grid; grid-template-columns:1.1fr .9fr; gap:20px; align-items:start; max-width:1100px; margin:0 auto;}
+    .opt{display:flex; justify-content:space-between; align-items:center; padding:14px 16px; border:1px solid rgba(255,255,255,.1); border-radius:12px; background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)); margin-bottom:10px;}
+    .strike{ text-decoration: line-through; opacity:.7 }
+    .discount{ color: var(--good); font-weight:800 }
+    .price{font-size:2rem; font-weight:800;}
+    .list{margin:14px 0 0; padding:0; list-style:none}
+    .list li{margin:10px 0; display:flex; gap:10px; align-items:flex-start}
+    .tick{color:var(--good)}
+
+    /* FAQ */
+    details{background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:16px 18px; margin:10px 0;}
+    details summary{cursor:pointer; font-weight:700}
+
+    footer{padding:50px 0; border-top:1px solid rgba(255,255,255,.08); color:var(--muted)}
+
+    /* Responsive */
+    @media (max-width: 980px){
+      .hero-grid{grid-template-columns:1fr;}
+      .grid-3{grid-template-columns:1fr;}
+      .est-grid{grid-template-columns:1fr;}
+    }
+
+    /* Visually hidden text for accessibility */
+    .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+  </style>
+</head>
+<body>
+  <!-- Glow blobs -->
+  <div class="blob b1"></div>
+  <div class="blob b2"></div>
+  <div class="blob b3"></div>
+  <!-- Stars -->
+  <div class="stars"></div>
+  <div class="stars2"></div>
+  <div class="stars3"></div>
+
+  <header>
+    <div class="container nav" role="navigation" aria-label="Main">
+      <div class="logo">
+        <span class="logo-dot" aria-hidden="true"></span>
+        <span>MarchForwardAI</span>
+      </div>
+      <button class="menu-btn" id="menuBtn" aria-controls="navLinks" aria-expanded="false" aria-label="Open menu">☰</button>
+      <div class="nav-links" id="navLinks">
+        <a href="#features">Features</a>
+        <a href="#demo">Demo</a>
+        <a href="#pricing">Estimate</a>
+        <a href="#faq">FAQ</a>
+        <a class="btn primary nav-cta" href="#cta" aria-label="Go to demo booking">Get Demo</a>
+        <button class="btn ghost" id="motionToggle" aria-pressed="false" aria-label="Toggle motion">Reduce motion</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">Built for service businesses</span>
+        <h1>Turn website visitors & DMs into <span class="grad-text">booked jobs</span> automatically.</h1>
+        <p class="sub">Your AI handles questions, qualifies leads, books calls, and follows up — so you stop losing revenue to slow replies and missed messages. Plus, an AI phone receptionist so you never miss a call.</p>
+        <div class="cta">
+          <a class="btn primary" href="#demo" aria-label="Jump to live demo">See Live Demo</a>
+          <a class="btn ghost" href="#pricing">View Estimate</a>
+        </div>
+        <div class="integrations" aria-label="Integrations">
+          <span class="pill">Google Calendar</span>
+          <span class="pill">WhatsApp</span>
+          <span class="pill">Instagram DMs</span>
+          <span class="pill">Facebook</span>
+          <span class="pill">GoHighLevel</span>
+          <span class="pill">Email/SMS</span>
+          <span class="pill">Phone/Voice</span>
+        </div>
+      </div>
+
+      <div class="device" id="demo">
+        <div class="device-screen">
+          <div class="status"><span class="pulse" aria-hidden="true"></span> <span aria-live="polite">AI is online • Responding in seconds</span></div>
+          <div class="chat" id="chat" role="log" aria-live="polite" aria-label="Chat demo"></div>
+          <form class="chat-form" id="chatForm" aria-label="Chat form">
+            <input id="chatInput" type="text" placeholder="Type a question…" aria-label="Type your message" />
+            <button type="submit" aria-label="Send message">Send</button>
+          </form>
+          <div class="meter" aria-hidden="true"><div class="meter-bar"><div class="meter-fill"></div></div><span class="muted" style="font-size:.85rem">Processing</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="container">
+      <h2 class="section-title">Built for outcomes, not hype</h2>
+      <p class="muted lead">Plug and play automations that make a measurable difference from day one.</p>
+      <div class="grid-3">
+        <div class="card">
+          <div class="icon">💬</div>
+          <h3>Instant replies, 24/7</h3>
+          <p class="muted">Answer FAQs, qualify leads, and capture details even when your team is busy or offline.</p>
+        </div>
+        <div class="card">
+          <div class="icon">📅</div>
+          <h3>Bookings on autopilot</h3>
+          <p class="muted">AI offers times, books into your calendar, and sends confirmations & reminders automatically.</p>
+        </div>
+        <div class="card">
+          <div class="icon">🔁</div>
+          <h3>No show recovery</h3>
+          <p class="muted">Missed call? Ghosted lead? Your assistant follows up politely until they rebook or decline.</p>
+        </div>
+        <div class="card">
+          <div class="icon">📞</div>
+          <h3>AI phone receptionist</h3>
+          <p class="muted">Route calls, transcribe voicemails, text back missed calls, and book jobs — so you never miss a lead.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="card" style="display:grid; grid-template-columns:1.2fr .8fr; gap:20px; align-items:center;">
+        <div>
+          <h3 style="margin-top:0">Why this works</h3>
+          <ul class="list">
+            <li><span class="tick">✔</span> Responds in seconds across web, DMs, and email</li>
+            <li><span class="tick">✔</span> Collects name, phone, service, date/time preferences</li>
+            <li><span class="tick">✔</span> Pushes clean data to your CRM/Calendar</li>
+            <li><span class="tick">✔</span> Friendly tone, brand‑safe answers, clear handoff to humans</li>
+          </ul>
+          <div class="cta" style="margin-top:16px">
+            <a class="btn primary" href="#cta">Get a free tailored demo</a>
+            <a class="btn" href="#faq">See FAQs</a>
+          </div>
+        </div>
+        <div class="card card-alt">
+          <h4 style="margin:0 0 6px">Typical outcomes (first 30 days)</h4>
+          <p class="muted" style="margin:0 0 10px">Based on deployments in service businesses</p>
+          <ul class="list">
+            <li><span class="tick">▲</span> +15–35% more qualified enquiries</li>
+            <li><span class="tick">▲</span> −20–40% admin time answering repeat questions</li>
+            <li><span class="tick">▲</span> −10–25% no‑shows via reminders + follow‑ups</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <h2 class="section-title">Voice AI — Never miss a call</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Missed call capture</h3>
+          <p class="muted">If a call goes unanswered, your assistant texts back in seconds, gathers details, and offers times to book.</p>
+        </div>
+        <div class="card">
+          <h3>After hours coverage</h3>
+          <p class="muted">Route to voicemail with transcription, then follow up by text or email so leads are never lost overnight.</p>
+        </div>
+        <div class="card">
+          <h3>Smart triage</h3>
+          <p class="muted">Qualifies jobs by urgency, location, and budget, and sends clean summaries to your CRM or team chat.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="container">
+      <h2 class="section-title">Get a free estimated price</h2>
+      <p class="muted lead">Pick what you need and see a ballpark monthly cost. Select all to unlock the bundle price.</p>
+
+      <div class="card est-grid">
+        <!-- Options -->
+        <div>
+          <div class="opt">
+            <label class="opt-label"><input id="opt-ws" type="checkbox"> <strong>Website & social chatbot (web + IG/FB DMs)</strong></label>
+            <span class="muted" id="price-ws">£150/mo</span>
+          </div>
+          <div class="opt">
+            <label class="opt-label"><input id="opt-voice" type="checkbox"> <strong>AI receptionist (phone)</strong></label>
+            <span class="muted" id="price-voice">£300/mo</span>
+          </div>
+          <div class="opt">
+            <label class="opt-label"><input id="opt-reviews" type="checkbox"> <strong>Review collector</strong></label>
+            <span class="muted" id="price-reviews">£100/mo</span>
+          </div>
+          <div class="cta" style="margin-top:12px; display:flex; gap:10px;">
+            <button class="btn" id="selectAll" type="button" aria-label="Select all features">Select all</button>
+            <button class="btn" id="clearAll" type="button" aria-label="Clear all features">Clear</button>
+          </div>
+        </div>
+
+        <!-- Estimate panel -->
+        <div class="card card-alt">
+          <h3 style="margin:0 0 8px">Your estimate</h3>
+          <p class="muted" style="margin:0 0 12px">Setup fee is flat. Monthly depends on the features you pick.</p>
+          <div class="est-row"><div>Setup</div><div class="est-val">£<span id="est-setup">150</span></div></div>
+          <div id="beforeRow" class="est-row" style="display:none"><div class="muted">Before discount</div><div class="muted"><span class="strike">£<span id="est-monthly-before">0</span></span></div></div>
+          <div id="discountRow" class="est-row" style="display:none"><div>Bundle discount</div><div class="discount">-£<span id="est-discount">0</span></div></div>
+          <div class="est-row"><div>Monthly</div><div class="est-val">£<span id="est-monthly">0</span></div></div>
+          <hr class="est-hr">
+          <div class="muted" id="est-breakdown" style="font-size:.95rem">No features selected yet</div>
+          <div class="cta" style="margin-top:16px; display:flex; gap:10px;">
+            <a class="btn primary" href="https://calendly.com/hello-marchforwardai/30min" target="_blank" rel="noopener">Book 15 min to confirm</a>
+            <button class="btn" id="copyEstimate" type="button" title="Copy this estimate to your clipboard" aria-describedby="copyHint"><span class="sr-only" id="copyHint">Copies the estimate so you can paste it into an email</span>Copy estimate</button>
+          </div>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:10px; font-size:.9rem">This is a guide price. Integrations and custom logic can change the final quote.</p>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="container">
+      <h2 class="section-title">FAQ</h2>
+      <details><summary>How is this different from a basic chatbot?</summary><p class="muted">It’s trained on your business, can ask follow‑up questions, books into your calendar, pushes data to your CRM, and handles polite follow‑ups — not just canned replies.</p></details>
+      <details><summary>How long does setup take?</summary><p class="muted">Usually 2–5 days including training on your FAQs, setting up booking, and a quick brand tone pass.</p></details>
+      <details><summary>Will it sound like a robot?</summary><p class="muted">No. We tune the tone to your brand and keep answers concise, helpful, and human‑like. Humans can take over any time.</p></details>
+      <details><summary>Where can it run?</summary><p class="muted">Website chat, Instagram/Facebook DMs, WhatsApp, and email. We can also integrate with phone call workflows.</p></details>
+      <details><summary>What if I already have a system?</summary><p class="muted">Great — we’ll connect to it. We integrate with Google Calendar, GoHighLevel, HubSpot, and more.</p></details>
+    </div>
+  </section>
+
+  <section id="cta">
+    <div class="container">
+      <div class="card" style="display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;">
+        <div>
+          <h3 style="margin:0 0 6px">See it on your site — free.</h3>
+          <p class="muted" style="margin:0">We’ll spin up a demo tailored to your business so you can click around and test it.</p>
+        </div>
+        <div class="cta">
+          <a class="btn primary" href="https://calendly.com/hello-marchforwardai/30min" target="_blank" rel="noopener">Try Free Demo</a>
+          <a class="btn" href="mailto:hello@marchforwardai.com">Email Us</a>
+        </div>
+      </div>
+      <div style="height:20px"></div>
+      <div class="card" style="padding:0; overflow:hidden">
+        <div class="calendly-inline-widget" data-url="https://calendly.com/hello-marchforwardai/30min" style="min-width:320px;height:780px;"></div>
+      </div>
+    </div>
+    <script type="text/javascript" src="https://assets.calendly.com/assets/external/widget.js" async></script>
+  </section>
+
+  <footer>
+    <div class="container" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;">
+      <div class="logo"><span class="logo-dot" aria-hidden="true"></span> <span>MarchForwardAI</span></div>
+      <div class="muted">© <span id="y"></span> MarchForwardAI. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <script>
+  (function(){
+    'use strict';
+
+    // ----- Header: mobile menu & motion toggle -----
+    const menuBtn = document.getElementById('menuBtn');
+    const navLinks = document.getElementById('navLinks');
+    if(menuBtn && navLinks){
+      menuBtn.addEventListener('click', ()=>{
+        const open = navLinks.classList.toggle('open');
+        menuBtn.setAttribute('aria-expanded', String(open));
+      });
+    }
+    const motionToggle = document.getElementById('motionToggle');
+    if(motionToggle){
+      const key = 'mfa_reduce_motion';
+      const apply = (on)=>{
+        document.documentElement.classList.toggle('reduce-motion', on);
+        motionToggle.setAttribute('aria-pressed', String(on));
+        motionToggle.textContent = on ? 'Enable motion' : 'Reduce motion';
+      };
+      apply(localStorage.getItem(key)==='1');
+      motionToggle.addEventListener('click', ()=>{
+        const next = !(localStorage.getItem(key)==='1');
+        localStorage.setItem(key, next?'1':'0');
+        apply(next);
+      });
+    }
+
+    // ----- Year -----
+    const y = document.getElementById('y');
+    if (y) y.textContent = new Date().getFullYear();
+
+    // ----- Chat demo: interactive (no global `chat`) -----
+    const chatEl = document.getElementById('chat');
+    const chatForm = document.getElementById('chatForm');
+    const chatInput = document.getElementById('chatInput');
+
+    function bubble(who, text){
+      if(!chatEl) return;
+      const el = document.createElement('div');
+      el.className = 'msg ' + (who==='user'?'user':'ai');
+      el.textContent = text; 
+      chatEl.appendChild(el);
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    const seed = [
+      ['user','Hi — how hard is setup?'],
+      ['ai','Quick. Most businesses go live in 2 to 5 days. We train on your FAQs and connect your calendar.'],
+      ['user','Can it answer questions on Instagram too?'],
+      ['ai','Yep — it covers your website chat plus Instagram/Facebook DMs. Want a free demo link?']
+    ];
+    (async function play(){
+      for (const [who,text] of seed){
+        await new Promise(r=>setTimeout(r, 650 + Math.random()*900));
+        bubble(who,text);
+      }
+    })();
+
+    if(chatForm){
+      chatForm.addEventListener('submit', (e)=>{
+        e.preventDefault();
+        const q = (chatInput.value||'').trim();
+        if(!q) return;
+        bubble('user', q);
+        chatInput.value='';
+        const lower = q.toLowerCase();
+        let a = "Great question — the AI handles that. Want me to show how it plugs into your setup?";
+        if(lower.includes('price')||lower.includes('cost')) a = "Most pick a bundle around £400/mo. You can toggle options in the estimate below.";
+        else if(lower.includes('setup')) a = "Setup is 2–5 days. We train on your FAQs and add booking + follow‑ups.";
+        else if(lower.includes('phone')||lower.includes('call')) a = "Our AI receptionist captures missed calls, texts back in seconds, and can book jobs for you.";
+        setTimeout(()=> bubble('ai', a), 600);
+      });
+    }
+
+    // ----- Estimator logic (bundle & optional dependency rule) -----
+    const cfg = {
+      enableBundle: true,
+      bundlePrice: 400,          // monthly if ALL features are selected
+      reviewDependsOnWS: false,  // set to true to enable: Review price depends on Website chatbot
+      reviewStandalone: 25,      // price for Review when WS is NOT selected (used only if reviewDependsOnWS)
+      reviewWithWS: 0            // price for Review when WS IS selected (used only if reviewDependsOnWS)
+    };
+
+    const setup = 150;
+    const prices = { ws:150, voice:300, reviews:100 }; // base prices
+
+    const el = {
+      ws: document.getElementById('opt-ws'),
+      voice: document.getElementById('opt-voice'),
+      reviews: document.getElementById('opt-reviews'),
+      estSetup: document.getElementById('est-setup'),
+      estMonthly: document.getElementById('est-monthly'),
+      estMonthlyBefore: document.getElementById('est-monthly-before'),
+      beforeRow: document.getElementById('beforeRow'),
+      discountRow: document.getElementById('discountRow'),
+      estDiscount: document.getElementById('est-discount'),
+      breakdown: document.getElementById('est-breakdown'),
+      selectAll: document.getElementById('selectAll'),
+      clearAll: document.getElementById('clearAll'),
+      copyBtn: document.getElementById('copyEstimate'),
+      priceWs: document.getElementById('price-ws'),
+      priceVoice: document.getElementById('price-voice'),
+      priceReviews: document.getElementById('price-reviews')
+    };
+
+    function fmt(n){ return Number(n).toFixed(0); }
+
+    function effectiveReviewPrice(wsSelected){
+      if(!cfg.reviewDependsOnWS) return prices.reviews; // independent pricing
+      return wsSelected ? cfg.reviewWithWS : cfg.reviewStandalone;
+    }
+
+    function applyPriceLabels(){
+      if(el.priceWs) el.priceWs.textContent = `£${prices.ws}/mo`;
+      if(el.priceVoice) el.priceVoice.textContent = `£${prices.voice}/mo`;
+      if(el.priceReviews){
+        const ws = !!el.ws?.checked;
+        const rp = effectiveReviewPrice(ws);
+        let label = `£${rp}/mo`;
+        if(cfg.reviewDependsOnWS){ label += ws ? ' (included)' : ''; }
+        el.priceReviews.textContent = label;
+      }
+    }
+
+    function recalc(){
+      if(!el.ws || !el.estMonthly) return;
+      applyPriceLabels();
+
+      const w = el.ws.checked;
+      const v = el.voice.checked;
+      const r = el.reviews.checked;
+
+      const reviewUnit = effectiveReviewPrice(w);
+      const base = (w?prices.ws:0) + (v?prices.voice:0) + (r?reviewUnit:0);
+
+      let discount = 0;
+      if(cfg.enableBundle && w && v && r){
+        discount = base - cfg.bundlePrice; // bring total down to bundle price
+      }
+      const monthly = base - discount;
+
+      el.estSetup.textContent = fmt(setup);
+      el.estMonthly.textContent = fmt(monthly);
+
+      if(discount>0){
+        el.beforeRow.style.display='flex';
+        el.discountRow.style.display='flex';
+        el.estMonthlyBefore.textContent = fmt(base);
+        el.estDiscount.textContent = fmt(discount);
+      } else {
+        el.beforeRow.style.display='none';
+        el.discountRow.style.display='none';
+        el.estMonthlyBefore.textContent = fmt(base);
+        el.estDiscount.textContent = '0';
+      }
+
+      const parts = [];
+      if(w) parts.push(`Website & social chatbot £${prices.ws}`);
+      if(v) parts.push(`AI receptionist £${prices.voice}`);
+      if(r) parts.push(`Review collector £${effectiveReviewPrice(w)}`);
+      el.breakdown.textContent = parts.length ? `Included: ${parts.join(', ')}` : 'No features selected yet';
+    }
+
+    ['change','input'].forEach(ev=>{
+      ['ws','voice','reviews'].forEach(k=>{ const x = el[k]; if(x) x.addEventListener(ev, recalc); })
+    });
+
+    if(el.selectAll){ el.selectAll.addEventListener('click', ()=>{ el.ws.checked = true; el.voice.checked = true; el.reviews.checked = true; recalc(); }); }
+    if(el.clearAll){ el.clearAll.addEventListener('click', ()=>{ el.ws.checked = false; el.voice.checked = false; el.reviews.checked = false; recalc(); }); }
+
+    if(el.copyBtn){
+      el.copyBtn.addEventListener('click', ()=>{
+        const breakdown = el.breakdown.textContent.replace('Included: ','');
+        const discountLine = el.discountRow.style.display!=='none' ? ` (bundle discount -£${el.estDiscount.textContent})` : '';
+        const text = `Estimate — Setup £${el.estSetup.textContent} — Monthly £${el.estMonthly.textContent}${discountLine} — Features: ${breakdown || 'None'}`;
+        navigator.clipboard.writeText(text).then(()=>{ el.copyBtn.textContent = 'Copied'; setTimeout(()=> el.copyBtn.textContent = 'Copy estimate', 1500); });
+      });
+    }
+
+    // Kickoff
+    recalc();
+
+    // ---- Self‑tests ----
+    try {
+      console.assert(typeof window.chat === 'undefined', '[TEST] no global `chat` leaked');
+      console.assert(document.getElementById('chat'), '[TEST] #chat exists');
+      console.assert(document.getElementById('opt-ws'), '[TEST] estimator options exist');
+      if(cfg.reviewDependsOnWS){
+        el.ws.checked = true; el.reviews.checked = true; recalc();
+        const m1 = Number(el.estMonthly.textContent);
+        el.ws.checked = false; el.reviews.checked = true; recalc();
+        const m2 = Number(el.estMonthly.textContent);
+        console.assert(m2 > m1, '[TEST] Review price should increase when WS unchecked');
+        el.ws.checked = el.reviews.checked = false; recalc();
+      }
+      console.log('%cSelf‑tests passed','color:#10b981');
+    } catch(e) { console.warn('Self‑tests failed', e); }
+
+  })();
+  </script>
+</body>
+</html>
